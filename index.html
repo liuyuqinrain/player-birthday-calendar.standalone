@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>选手生日日历 · PEL / LPL / LCK / VCT CN / KPL / IVL / WRL / CFPL / NBPL</title>
+
+  <style>
+    @font-face {
+      font-family: 'Crimson Pro';
+      src: url('./_shared/fonts/CrimsonPro-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Crimson Pro';
+      src: url('./_shared/fonts/CrimsonPro-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'DM Mono';
+      src: url('./_shared/fonts/DMMono-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #F3EEE4;
+      --bg2: #FBF8F1;
+      --ink: #1C1916;
+      --ink-soft: #3B342C;
+      --muted: #6E6458;
+      --rule: #D9CEBC;
+      --rule-strong: #B9AB96;
+      --accent: #A93226;
+      --accent2: #1F5F58;
+      --pel: #A93226;
+      --lpl: #8B2E3B;
+      --lck: #2E4A86;
+      --vct: #1E6A61;
+      --kpl: #684887;
+      --ivl: #7A5C2E;
+      --wrl: #2F6D8E;
+      --cfpl: #8A5A22;
+      --nbpl: #4F6B3A;
+      --shadow-soft: 0 1px 0 rgba(28, 25, 22, 0.04), 0 8px 24px rgba(28, 25, 22, 0.05);
+      --shadow-lift: 0 2px 0 rgba(28, 25, 22, 0.06), 0 12px 30px rgba(28, 25, 22, 0.08);
+      --focus: #1F5F58;
+      --font-display: 'Crimson Pro', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+      --font-body: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'DM Mono', 'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace;
+      --max: 1440px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 15% -10%, var(--bg2) 0%, transparent 60%),
+        var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--accent); color: var(--bg2); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+    a { color: var(--ink); text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+    a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -4rem;
+      z-index: 20;
+      padding: 0.6rem 1rem;
+      background: var(--ink);
+      color: var(--bg2);
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 1rem; }
+
+    /* ---------- Masthead ---------- */
+    .masthead {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 3.4rem 2rem 2.6rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 3rem;
+      align-items: end;
+    }
+    .masthead-copy > * { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .masthead-copy > *:nth-child(2) { animation-delay: 0.06s; }
+    .masthead-copy > *:nth-child(3) { animation-delay: 0.12s; }
+    .masthead-copy > *:nth-child(4) { animation-delay: 0.18s; }
+    .masthead-copy > *:nth-child(5) { animation-delay: 0.24s; }
+
+    .eyebrow-row { display: flex; align-items: center; gap: 0.8rem; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .eyebrow-muted { color: var(--muted); }
+    .eyebrow-rule { width: 2.4rem; height: 1px; background: var(--rule-strong); }
+
+    h1 {
+      margin: 1.5rem 0 1.1rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(3.3rem, 7.3vw, 6.7rem);
+      line-height: 0.9;
+      letter-spacing: -0.06em;
+    }
+    .h1-line { display: block; }
+    .h1-em { color: var(--accent); }
+    .lede {
+      max-width: 33rem;
+      font-size: 1rem;
+      line-height: 1.85;
+      color: var(--ink-soft);
+    }
+
+    .league-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem 1.15rem;
+      margin-top: 1.55rem;
+    }
+    .league-tag {
+      --league: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      border-top: 2px solid var(--league);
+      padding-top: 0.35rem;
+      min-width: 3.2rem;
+    }
+    .league-tag.league-pel { --league: var(--pel); }
+    .league-tag.league-lpl { --league: var(--lpl); }
+    .league-tag.league-lck { --league: var(--lck); }
+    .league-tag.league-vct { --league: var(--vct); }
+    .league-tag.league-kpl { --league: var(--kpl); }
+    .league-tag.league-ivl { --league: var(--ivl); }
+    .league-tag.league-wrl { --league: var(--wrl); }
+    .league-tag.league-cfpl { --league: var(--cfpl); }
+    .league-tag.league-nbpl { --league: var(--nbpl); }
+
+    .masthead-note {
+      margin-top: 1.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .masthead-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.55rem 0.8rem;
+      margin-top: 1.45rem;
+    }
+
+    .masthead-actions .masthead-note {
+      margin-top: 0;
+      flex-basis: 100%;
+    }
+
+    .data-refresh {
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      letter-spacing: 0.04em;
+      padding: 0.34rem 0.58rem;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .data-refresh:hover {
+      color: var(--ink);
+      border-color: var(--accent);
+      background: var(--bg2);
+    }
+
+    .data-refresh:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .data-status {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    .data-status.is-error {
+      color: var(--accent);
+    }
+
+    /* ---------- Today panel ---------- */
+    .today {
+      border-left: 1px solid var(--rule);
+      padding-left: 2rem;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      animation: rise 0.75s 0.16s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .today-label {
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+    }
+    .today-label span { color: var(--accent); }
+    .today-date {
+      display: flex;
+      align-items: baseline;
+      gap: 0.08em;
+      margin: 0.75rem 0 0.65rem;
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: clamp(3.9rem, 6.6vw, 5.9rem);
+      line-height: 0.9;
+      letter-spacing: -0.11em;
+      color: var(--ink);
+    }
+    .today-date i { font-style: normal; color: var(--accent); margin: 0 0.04em; }
+    .today-copy { font-size: 0.86rem; color: var(--muted); }
+    .today-names { display: flex; flex-direction: column; gap: 0.3rem; margin: 0.75rem 0 1.15rem; }
+    .today-name { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; font-size: 0.88rem; color: var(--ink-soft); }
+    .today-action {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0 0 0.16rem;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid var(--ink);
+      color: var(--ink);
+      font-size: 0.78rem;
+      transition: color 0.18s ease, border-color 0.18s ease, gap 0.18s ease;
+    }
+    .today-action:hover { color: var(--accent); border-color: var(--accent); gap: 0.7rem; }
+
+    /* ---------- Workspace ---------- */
+    .workspace {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 2rem 4.5rem;
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr) 292px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* ---------- Filters ---------- */
+    .filters {
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+      padding-right: 0.9rem;
+      scrollbar-width: thin;
+      animation: rise 0.65s 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .filter-toggle { display: none; }
+    .filter-body { display: block; }
+    .filter-head { padding-bottom: 0.8rem; border-bottom: 2px solid var(--ink); }
+    .filter-kicker, .footer-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+    .filter-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      line-height: 1.1;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+    .filter-block { padding: 1.15rem 0; border-bottom: 1px solid var(--rule); }
+    .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.65rem; }
+    .block-head h3 { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-soft); }
+    .block-actions { display: flex; gap: 0.65rem; }
+    .mini {
+      padding: 0;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid var(--rule-strong);
+      font-size: 0.6rem;
+      color: var(--muted);
+    }
+    .mini:hover { color: var(--accent); border-color: var(--accent); }
+
+    .league-filters { display: flex; flex-direction: column; gap: 0.35rem; }
+    .league-btn {
+      --league: var(--muted);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.42rem 0.5rem 0.42rem 0.55rem;
+      background: transparent;
+      border: 1px solid transparent;
+      border-left: 3px solid var(--league);
+      text-align: left;
+      transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+    .league-btn.league-pel { --league: var(--pel); }
+    .league-btn.league-lpl { --league: var(--lpl); }
+    .league-btn.league-lck { --league: var(--lck); }
+    .league-btn.league-vct { --league: var(--vct); }
+    .league-btn.league-kpl { --league: var(--kpl); }
+    .league-btn.league-ivl { --league: var(--ivl); }
+    .league-btn.league-wrl { --league: var(--wrl); }
+    .league-btn.league-cfpl { --league: var(--cfpl); }
+    .league-btn.league-nbpl { --league: var(--nbpl); }
+    .league-btn:hover { background: var(--bg2); }
+    .league-btn[aria-pressed="true"] {
+      background: var(--bg2);
+      border-color: var(--rule);
+      border-left-color: var(--league);
+    }
+    .league-btn[aria-pressed="false"] { opacity: 0.42; }
+    .league-btn-name { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.01em; }
+    .league-btn-count { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); }
+
+    .status-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+    .status-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.12rem;
+      padding: 0.45rem 0.5rem;
+      background: transparent;
+      border: 1px solid var(--rule);
+      text-align: left;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .status-btn:hover { background: var(--bg2); }
+    .status-btn[aria-pressed="true"] {
+      background: var(--bg2);
+      border-color: var(--ink);
+    }
+    .status-btn[aria-pressed="true"] .status-btn-label { color: var(--accent); }
+    .status-btn-label { font-size: 0.7rem; font-weight: 700; line-height: 1.3; }
+    .status-btn-count { font-family: var(--font-mono); font-size: 0.58rem; color: var(--muted); }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 0.35rem;
+      transition: border-color 0.16s ease;
+    }
+    .search-box:focus-within { border-color: var(--ink); }
+    .search-icon { width: 0.85rem; height: 0.85rem; flex: 0 0 auto; color: var(--muted); }
+    .search-box input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-size: 0.78rem;
+      outline: none;
+    }
+    .search-box input::placeholder { color: var(--muted); opacity: 0.8; }
+    .search-box input::-webkit-search-cancel-button { display: none; }
+    .search-clear {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0 0.1rem;
+    }
+    .search-clear:hover { color: var(--accent); }
+
+    .filter-summary {
+      margin-top: 1.2rem;
+      padding-top: 0.9rem;
+      border-top: 2px solid var(--ink);
+    }
+    .filter-summary p:first-child { display: flex; align-items: baseline; gap: 0.35rem; }
+    .filter-summary strong {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      line-height: 1;
+      font-weight: 400;
+      color: var(--accent);
+      letter-spacing: -0.06em;
+    }
+    .filter-summary p span { font-size: 0.7rem; color: var(--muted); }
+    .summary-sub { margin-top: 0.4rem; font-size: 0.66rem; color: var(--muted); font-family: var(--font-mono); }
+
+    .coverage { margin-top: 1.4rem; border-top: 1px solid var(--rule); padding-top: 0.8rem; }
+    .coverage summary {
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      list-style: none;
+    }
+    .coverage summary::-webkit-details-marker { display: none; }
+    .coverage summary::after { content: '+'; float: right; font-family: var(--font-mono); color: var(--muted); }
+    .coverage[open] summary::after { content: '−'; }
+    .coverage ul { list-style: none; margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .coverage li { font-size: 0.63rem; line-height: 1.55; color: var(--muted); padding-left: 0.6rem; border-left: 1px solid var(--rule); }
+    .coverage li strong { display: block; font-family: var(--font-mono); font-size: 0.6rem; color: var(--ink-soft); margin-bottom: 0.12rem; }
+    .coverage-note { margin-top: 0.85rem; font-size: 0.62rem; line-height: 1.55; color: var(--muted); }
+
+    /* ---------- Calendar ---------- */
+    .calendar-wrap { min-width: 0; animation: rise 0.7s 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .cal-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 2px solid var(--ink);
+    }
+    .cal-month-label { display: flex; align-items: baseline; gap: 0.5rem; }
+    .cal-year { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.06em; }
+    .cal-month {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+    .cal-controls { display: flex; align-items: center; gap: 0.45rem; }
+    .icon-btn {
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid var(--rule);
+      background: var(--bg2);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .icon-btn:hover { background: var(--ink); border-color: var(--ink); color: var(--bg2); }
+    .text-btn {
+      padding: 0.35rem 0.55rem;
+      border: 0;
+      background: transparent;
+      font-size: 0.68rem;
+      color: var(--muted);
+      border-bottom: 1px solid transparent;
+    }
+    .text-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      padding: 0.55rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    .weekdays .weekend { color: var(--accent); }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      border-left: 1px solid var(--rule);
+      background: var(--bg2);
+      box-shadow: var(--shadow-soft);
+    }
+    .calendar-grid.month-enter { animation: monthIn 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .calendar-row { display: contents; }
+    .cell {
+      position: relative;
+      min-height: 112px;
+      padding: 0.5rem 0.42rem 0.38rem;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      background: var(--bg2);
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cell.weekend { background: var(--bg); background: color-mix(in srgb, var(--bg) 46%, var(--bg2)); }
+    .cell:hover { background: var(--bg); background: color-mix(in srgb, var(--bg) 32%, var(--bg2)); }
+    .cell.is-out { background: var(--bg); color: var(--muted); }
+    .cell.is-out .day-num { color: var(--muted); opacity: 0.55; }
+    .cell.is-today { box-shadow: inset 0 0 0 1px var(--accent); }
+    .cell.is-selected { box-shadow: inset 0 0 0 2px var(--ink); z-index: 1; }
+    .cell.is-selected.is-today { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--accent); }
+    .cell.is-selected .day-num { color: var(--accent); font-weight: 700; }
+
+    .day-head { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; min-height: 1rem; }
+    .day-num { font-family: var(--font-mono); font-size: 0.68rem; line-height: 1; letter-spacing: -0.03em; }
+    .today-flag {
+      font-family: var(--font-mono);
+      font-size: 0.48rem;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .chip-list { display: flex; flex-direction: column; gap: 0.18rem; min-width: 0; }
+    .chip {
+      --league: var(--muted);
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      height: 1.08rem;
+      padding: 0 0.25rem;
+      border-left: 2px solid var(--league);
+      background: var(--bg2);
+      background: color-mix(in srgb, var(--league) 8%, var(--bg2));
+      color: var(--ink);
+      font-size: 0.6rem;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background 0.16s ease;
+    }
+    .chip.league-pel { --league: var(--pel); }
+    .chip.league-lpl { --league: var(--lpl); }
+    .chip.league-lck { --league: var(--lck); }
+    .chip.league-vct { --league: var(--vct); }
+    .chip.league-kpl { --league: var(--kpl); }
+    .chip.league-ivl { --league: var(--ivl); }
+    .chip.league-wrl { --league: var(--wrl); }
+    .chip.league-cfpl { --league: var(--cfpl); }
+    .chip.league-nbpl { --league: var(--nbpl); }
+    .cell:hover .chip { background: var(--bg2); background: color-mix(in srgb, var(--league) 14%, var(--bg2)); }
+    .chip-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .more, .more-mobile { font-family: var(--font-mono); font-size: 0.53rem; color: var(--muted); padding-left: 0.25rem; line-height: 1.1; }
+    .more-mobile { display: none; }
+
+    .empty-banner {
+      margin: 0.75rem 0;
+      padding: 0.6rem 0.75rem;
+      border-left: 3px solid var(--accent);
+      background: var(--bg2);
+      color: var(--ink-soft);
+      font-size: 0.72rem;
+    }
+    .cal-hint { margin-top: 0.55rem; font-size: 0.62rem; color: var(--muted); text-align: right; }
+
+    /* ---------- Detail ---------- */
+    .detail {
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      border-left: 1px solid var(--rule);
+      padding-left: 1.5rem;
+      animation: rise 0.7s 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .detail-head { padding-bottom: 1rem; border-bottom: 2px solid var(--ink); }
+    .detail-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+    }
+    .detail-head h2 {
+      font-family: var(--font-display);
+      font-size: 2.35rem;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      margin-top: 0.4rem;
+    }
+    .detail-count { margin-top: 0.25rem; font-size: 0.72rem; color: var(--muted); }
+
+    .detail-list { display: flex; flex-direction: column; }
+    .detail-item { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+    .detail-item:last-child { border-bottom: 0; }
+    .detail-tags { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.42rem; }
+    .league-pill {
+      --league: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.38rem;
+      background: var(--league);
+      color: var(--bg2);
+      font-family: var(--font-mono);
+      font-size: 0.52rem;
+      line-height: 1.2;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .league-pill.league-pel { --league: var(--pel); }
+    .league-pill.league-lpl { --league: var(--lpl); }
+    .league-pill.league-lck { --league: var(--lck); }
+    .league-pill.league-vct { --league: var(--vct); }
+    .league-pill.league-kpl { --league: var(--kpl); }
+    .league-pill.league-ivl { --league: var(--ivl); }
+    .league-pill.league-wrl { --league: var(--wrl); }
+    .league-pill.league-cfpl { --league: var(--cfpl); }
+    .league-pill.league-nbpl { --league: var(--nbpl); }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.16rem 0.35rem;
+      border: 1px solid var(--rule-strong);
+      font-size: 0.53rem;
+      line-height: 1.2;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .status-badge.is-active { color: var(--accent2); border-color: var(--accent2); }
+    .status-badge.is-retired { color: var(--accent); border-color: var(--accent); }
+    .status-badge.is-freeAgent { color: var(--ink-soft); border-color: var(--rule-strong); }
+    .detail-name { font-size: 0.98rem; line-height: 1.3; font-weight: 700; }
+    .real-name { margin-left: 0.3rem; font-size: 0.68rem; font-weight: 400; color: var(--muted); }
+    .detail-meta { margin-top: 0.22rem; font-size: 0.67rem; color: var(--muted); }
+    .detail-birth { margin-top: 0.35rem; font-family: var(--font-mono); font-size: 0.62rem; color: var(--ink-soft); }
+    .detail-note { margin-top: 0.3rem; padding-left: 0.5rem; border-left: 2px solid var(--rule); font-size: 0.6rem; color: var(--muted); }
+    .detail-empty { padding: 2rem 0; color: var(--muted); }
+    .detail-empty strong { display: block; font-family: var(--font-display); font-size: 2rem; color: var(--rule-strong); font-weight: 400; margin-bottom: 0.3rem; }
+    .detail-foot { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--rule); font-size: 0.58rem; line-height: 1.5; color: var(--muted); }
+
+    /* ---------- Footer ---------- */
+    .page-footer {
+      border-top: 1px solid var(--rule);
+      margin-top: 1rem;
+      padding: 2rem 2rem 3rem;
+    }
+    .footer-grid {
+      max-width: var(--max);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 3rem;
+    }
+    .footer-note p:last-child { max-width: 34rem; margin-top: 0.6rem; font-size: 0.73rem; line-height: 1.7; color: var(--muted); }
+    .sources ol { margin-top: 0.55rem; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+    .sources li { font-size: 0.68rem; line-height: 1.55; color: var(--muted); }
+    .sources li span { color: var(--ink-soft); }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(0.85rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes monthIn {
+      from { opacity: 0.25; transform: translateY(0.35rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cellIn {
+      from { opacity: 0; transform: translateY(0.2rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1180px) {
+      .workspace { grid-template-columns: 220px minmax(0, 1fr); }
+      .detail {
+        grid-column: 1 / -1;
+        position: static;
+        max-height: none;
+        overflow: visible;
+        border-left: 0;
+        border-top: 1px solid var(--rule);
+        padding-left: 0;
+        padding-top: 1.5rem;
+      }
+      .detail-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; }
+      .detail-item:last-child { border-bottom: 1px solid var(--rule); }
+    }
+    @media (max-width: 900px) {
+      .masthead { grid-template-columns: 1fr; gap: 2rem; padding-top: 2.6rem; }
+      .today { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; padding-top: 1.5rem; min-height: 0; }
+      .workspace { grid-template-columns: 1fr; gap: 1.6rem; }
+      .filters {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        padding-right: 0;
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 0;
+      }
+      .filter-toggle {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        padding: 0.65rem 0;
+        list-style: none;
+        cursor: pointer;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+      .filter-toggle::-webkit-details-marker { display: none; }
+      .filter-toggle::after {
+        content: '+';
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .filters[open] .filter-toggle::after { content: '−'; }
+      .filter-toggle-count { font-family: var(--font-mono); font-size: 0.62rem; font-weight: 400; color: var(--muted); }
+      .filter-head { display: none; }
+      .league-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+      .detail { grid-column: auto; }
+      .footer-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    }
+    @media (max-width: 680px) {
+      .masthead { padding: 2.2rem 1.15rem 1.8rem; }
+      .workspace { padding: 0 1.15rem 3.2rem; }
+      .page-footer { padding: 1.6rem 1.15rem 2rem; }
+      h1 { font-size: clamp(2.9rem, 15.5vw, 4.4rem); }
+      .lede { font-size: 0.9rem; }
+      .today-date { font-size: 3.6rem; }
+      .cal-head { align-items: center; }
+      .cal-month { font-size: 1.9rem; }
+      .cell { min-height: 82px; padding: 0.36rem 0.28rem 0.28rem; gap: 0.18rem; }
+      .day-num { font-size: 0.6rem; }
+      .today-flag { display: none; }
+      .chip { height: 0.98rem; font-size: 0.52rem; padding: 0 0.18rem; }
+      .chip:nth-child(n+2) { display: none; }
+      .more { display: none; }
+      .more-mobile { display: block; }
+      .cal-hint { text-align: left; }
+      .detail-list { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#calendar">跳到日历</a>
+
+  <header class="masthead">
+    <div class="masthead-copy">
+      <div class="eyebrow-row">
+        <span class="eyebrow">ESPORTS BIRTHDAY ARCHIVE</span>
+        <span class="eyebrow-rule" aria-hidden="true"></span>
+        <span class="eyebrow eyebrow-muted">VOL. 2026</span>
+      </div>
+      <h1>
+        <span class="h1-line">选手</span>
+        <span class="h1-line h1-em">生日日历</span>
+      </h1>
+      <p class="lede">九大赛区，所有能找到明确出生月日的选手。按月翻看，找到那一天的生日；退役与早期选手也在其中。</p>
+      <div class="league-line" aria-label="覆盖赛区">
+        <span class="league-tag league-pel">PEL</span>
+        <span class="league-tag league-lpl">LPL</span>
+        <span class="league-tag league-lck">LCK</span>
+        <span class="league-tag league-vct">VCT CN</span>
+        <span class="league-tag league-kpl">KPL</span>
+        <span class="league-tag league-ivl">IVL</span>
+        <span class="league-tag league-wrl">WRL</span>
+        <span class="league-tag league-cfpl">CFPL</span>
+        <span class="league-tag league-nbpl">NBPL</span>
+      </div>
+      <div class="masthead-actions">
+        <p class="masthead-note" id="mastheadNote">数据截至 2026.12.31 · 共 1,523 条可确认生日记录</p>
+        <button class="data-refresh" id="refreshData" type="button">↻ 刷新数据</button>
+        <span class="data-status" id="refreshStatus" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <aside class="today" id="todayCard" aria-label="今日生日">
+      <p class="today-label">TODAY <span id="todayLabelDate">2026.12.31</span></p>
+      <p class="today-date"><span id="todayMonth">12</span><i>/</i><span id="todayDay">31</span></p>
+      <p class="today-copy" id="todayCopy">今天有 2 位选手生日</p>
+      <div class="today-names" id="todayNames"></div>
+      <button class="today-action" id="todayAction" type="button">查看今天 <span aria-hidden="true">→</span></button>
+    </aside>
+  </header>
+
+  <main class="workspace">
+    <details class="filters" id="filtersPanel" aria-label="筛选" open>
+      <summary class="filter-toggle">
+        <span class="filter-toggle-label">筛选</span>
+        <span class="filter-toggle-count" id="filterToggleCount"></span>
+      </summary>
+      <div class="filter-body">
+      <div class="filter-head">
+        <p class="filter-kicker">FILTER</p>
+        <h2>筛选</h2>
+      </div>
+
+      <section class="filter-block">
+        <div class="block-head">
+          <h3>赛区</h3>
+          <div class="block-actions">
+            <button class="mini" id="leagueAll" type="button">全选</button>
+            <button class="mini" id="leagueNone" type="button">清空</button>
+          </div>
+        </div>
+        <div id="leagueFilters" class="league-filters" role="group" aria-label="赛区筛选"></div>
+      </section>
+
+      <section class="filter-block">
+        <div class="block-head"><h3>在役状态</h3></div>
+        <div id="statusFilters" class="status-filters" role="group" aria-label="在役状态筛选"></div>
+      </section>
+
+      <section class="filter-block">
+        <div class="block-head"><h3>搜索</h3></div>
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="6.8" cy="6.8" r="4.6" stroke="currentColor" stroke-width="1.4"></circle>
+            <path d="M10.2 10.2L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+          </svg>
+          <input id="searchInput" type="search" placeholder="选手 / 真名 / 战队 / 赛区" autocomplete="off" aria-label="搜索选手">
+          <button id="searchClear" class="search-clear" type="button" aria-label="清空搜索" hidden>×</button>
+        </div>
+      </section>
+
+      <div class="filter-summary" aria-live="polite">
+        <p><strong id="visibleCount">0</strong><span>位符合当前筛选</span></p>
+        <p id="monthCount" class="summary-sub">本月 0 位生日</p>
+      </div>
+
+      <details class="coverage">
+        <summary>数据口径与覆盖</summary>
+        <ul id="coverageList"></ul>
+        <p class="coverage-note">“自由人”表示当前未在现役大名单、且未见退役官宣；“退役/转教练/非现役”用于已公开宣布退役、公开档案明确标注退役，或在官方名单中以教练/解说身份出现的选手。生日缺失的选手不会出现在日历上；标注“农历”的选手按来源记录的公历日期排入日历，详情中保留原始说明。</p>
+      </details>
+      </div>
+    </details>
+
+    <section class="calendar-wrap" id="calendar" aria-label="生日日历">
+      <div class="cal-head">
+        <div class="cal-month-label">
+          <span class="cal-year" id="calYear">2026</span>
+          <span class="cal-month" id="calMonth">12月</span>
+        </div>
+        <div class="cal-controls">
+          <button class="icon-btn" id="prevMonth" type="button" aria-label="上个月">←</button>
+          <button class="text-btn" id="todayBtn" type="button">回到今天</button>
+          <button class="icon-btn" id="nextMonth" type="button" aria-label="下个月">→</button>
+        </div>
+      </div>
+
+      <div class="weekdays" aria-hidden="true">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="weekend">六</span><span class="weekend">日</span>
+      </div>
+
+      <p id="emptyBanner" class="empty-banner" hidden>当前筛选没有匹配的选手。试试恢复赛区、清空搜索，或把在役状态切回“全部”。</p>
+      <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="2026年12月日历"></div>
+      <p class="cal-hint">每格显示部分选手；点击日期查看当天全部生日。</p>
+    </section>
+
+    <aside class="detail" aria-label="选中日期详情">
+      <div class="detail-head">
+        <p class="detail-kicker">SELECTED DATE</p>
+        <h2 id="detailDate">12月31日</h2>
+        <p id="detailCount" class="detail-count">2 位选手生日</p>
+      </div>
+      <div id="detailList" class="detail-list"></div>
+      <p class="detail-foot" id="detailFoot">年龄按 2026.12.31 计算；在役状态截至 2026.12.31；只显示已收录出生月日的选手。</p>
+    </aside>
+  </main>
+
+  <footer class="page-footer">
+    <div class="footer-grid">
+      <div class="footer-note">
+        <p class="footer-kicker">ABOUT THIS ARCHIVE</p>
+        <p>本页只收录能找到明确出生月日的选手；缺失生日的选手不会出现在日历中。赛区按选手的联赛履历归类，跨赛区选手可能同时出现在多个赛区。早期选手的出生年份可能缺失，此时仅显示月日。未找到官方退役公告的选手按“自由人”计。</p>
+      </div>
+      <div class="sources">
+        <p class="footer-kicker">SOURCES</p>
+        <ol>
+          <li><span>Biligame 英雄联盟 WIKI</span> — <a href="https://wiki.biligame.com/lol/" target="_blank" rel="noreferrer">wiki.biligame.com/lol</a></li>
+          <li><span>Biligame VALORANT WIKI</span> — <a href="https://wiki.biligame.com/valorant/" target="_blank" rel="noreferrer">wiki.biligame.com/valorant</a></li>
+          <li><span>小元电竞：KPL 选手全量百科档案</span> — <a href="https://kpl.jingxialai.com/" target="_blank" rel="noreferrer">kpl.jingxialai.com</a></li>
+          <li><span>豆瓣：KPL 生日墙（玩家整理）</span> — <a href="https://www.douban.com/group/topic/268061345/" target="_blank" rel="noreferrer">douban.com/group/topic/268061345</a></li>
+          <li><span>虎扑：记录 PEL 每个队员的生日（2021）</span> — <a href="https://bbs.hupu.com/46923635-1.html" target="_blank" rel="noreferrer">bbs.hupu.com/46923635-1.html</a></li>
+          <li><span>PEL 和平精英职业联赛官方微博</span> — <a href="https://weibo.com/u/7307175708" target="_blank" rel="noreferrer">weibo.com/u/7307175708</a></li>
+          <li><span>腾讯 KPL 官方</span> — <a href="https://kpl.qq.com/" target="_blank" rel="noreferrer">kpl.qq.com</a></li>
+          <li><span>第五人格 WIKI（Biligame）</span> — <a href="https://wiki.biligame.com/dwrg/" target="_blank" rel="noreferrer">wiki.biligame.com/dwrg</a></li>
+          <li><span>第五人格赛事（IVL）</span> — <a href="https://id5.163.com/" target="_blank" rel="noreferrer">id5.163.com</a></li>
+          <li><span>英雄联盟手游赛事官方微博（2026 WRL）</span> — <a href="https://m.weibo.cn/detail/5377477691054060" target="_blank" rel="noreferrer">m.weibo.cn/detail/5377477691054060</a></li>
+          <li><span>17173 CFPL S6 出征名单</span> — <a href="https://cf.17173.com/cfpl/s6/zdl/" target="_blank" rel="noreferrer">cf.17173.com/cfpl/s6/zdl</a></li>
+          <li><span>DRG 龙守俱乐部官网 · 永劫无间分部</span> — <a href="http://drg.net/h-col-114.html" target="_blank" rel="noreferrer">drg.net/h-col-114.html</a></li>
+          <li><span>永劫无间大神（官方生日祝福）</span> — <a href="https://ds.163.com/" target="_blank" rel="noreferrer">ds.163.com</a></li>
+          <li><span>新浪新闻（微博镜像）</span> — <a href="https://www.sina.cn/" target="_blank" rel="noreferrer">sina.cn</a></li>
+        </ol>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./assets/players-data.js"></script>
+  <script src="./assets/calendar.js"></script>
+</body>
+</html>
